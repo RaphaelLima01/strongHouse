@@ -1,0 +1,80 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Perfil {
+  ADMIN
+  PERSONAL
+  ALUNO
+}
+
+model Usuario {
+  id           Int       @id @default(autoincrement())
+  nome         String
+  email        String    @unique
+  senhaHash    String
+  telefone     String?
+  foto         String?
+  perfil       Perfil    @default(ALUNO)
+  funcao       String?
+  dataContrato DateTime?
+  ativo        Boolean   @default(true)
+  criadoEm     DateTime  @default(now())
+  atualizadoEm DateTime  @updatedAt
+
+  treinosCriados   Treino[] @relation("TreinoCriador")
+  treinosRecebidos Treino[] @relation("TreinoAluno")
+
+  @@map("usuarios")
+}
+
+model Exercicio {
+  id            Int      @id @default(autoincrement())
+  nome          String
+  descricao     String?  @db.Text
+  imagem        String?
+  grupoMuscular String?
+  criadoEm      DateTime @default(now())
+
+  itens TreinoExercicio[]
+
+  @@map("exercicios")
+}
+
+model Treino {
+  id        Int      @id @default(autoincrement())
+  nome      String
+  descricao String?  @db.Text
+  criadoEm  DateTime @default(now())
+
+  criadorId Int
+  criador   Usuario @relation("TreinoCriador", fields: [criadorId], references: [id])
+
+  alunoId Int?
+  aluno   Usuario? @relation("TreinoAluno", fields: [alunoId], references: [id], onDelete: SetNull)
+
+  itens TreinoExercicio[]
+
+  @@map("treinos")
+}
+
+model TreinoExercicio {
+  treinoId     Int
+  exercicioId  Int
+  ordem        Int     @default(0)
+  series       Int     @default(3)
+  repeticoes   Int     @default(12)
+  intervaloSeg Int     @default(60)
+  carga        String?
+
+  treino    Treino    @relation(fields: [treinoId], references: [id], onDelete: Cascade)
+  exercicio Exercicio @relation(fields: [exercicioId], references: [id])
+
+  @@id([treinoId, exercicioId])
+  @@map("treino_exercicios")
+}
