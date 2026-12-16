@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "node --watch src/server.js",
-    "start": "node src/server.js"
+    "start": "node src/server.js",
+    "db:seed": "node prisma/seed.js"
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.5",

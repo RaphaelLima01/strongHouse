@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 z.config(z.locales.pt()); // mensagens de erro em português
 
-const texto = (max = 255) => z.string().trim().min(1).max(max);
+const texto = (max = 255) => z.string().trim().min(1, 'Este campo é obrigatório').max(max);
 
 const opcional = (max = 255) =>
   z.string().trim().max(max).optional().nullable().transform((v) => v || null);
@@ -19,4 +19,19 @@ export const registro = z.object({
 export const login = z.object({
   email: z.string().trim().toLowerCase().email(),
   senha: z.string().min(1),
+});
+
+export const exercicio = z.object({
+  nome: texto(120),
+  descricao: opcional(2000),
+  imagem: z
+    .string()
+    .trim()
+    .url()
+    .max(500)
+    .optional()
+    .nullable()
+    .or(z.literal(''))
+    .transform((v) => v || null),
+  grupoMuscular: opcional(60),
 });
